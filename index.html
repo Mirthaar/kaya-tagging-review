@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Soft confidentiality measure: keep this page out of search indexes. Does not provide real access control. -->
+<meta name="robots" content="noindex, nofollow">
+<title>KAYA Climb Tagging — Working Group Review</title>
+
+<!-- Google Fonts: Fraunces (headings/serif) + Plus Jakarta Sans (body/UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #F5F2ED;
+  --surface: #FFFFFF;
+  --surface-2: #FAFAF8;
+  --border: #E0DCD5;
+  --border-strong: #C8C4BC;
+  --text: #1C1A17;
+  --text-2: #6B6560;
+  --text-3: #9B9691;
+  --green: #2A5C45;
+  --green-light: #E6F2EC;
+  --green-mid: #B3D9C6;
+  --amber: #B8720F;
+  --amber-light: #FEF3DC;
+  --orange: #C85A27;
+
+  /* Category colours */
+  --c1: #1A4D8C; --c1l: #EBF2FB; --c1m: #C4D9F0;   /* Wall Geometry */
+  --c2: #1A6B55; --c2l: #E4F4EE; --c2m: #B3E2D0;   /* Hold Type */
+  --c3: #8A5C0A; --c3l: #FEF3DC; --c3m: #F0D090;   /* Footwork */
+  --c4: #8B2A0A; --c4l: #FAE8E3; --c4m: #EDBBAA;   /* Movement Design */
+  --c5: #235C2A; --c5l: #E5F4E8; --c5m: #A8D8B0;   /* Energy System */
+  --c6: #4A3B8B; --c6l: #EDEAFD; --c6m: #C5BEF0;   /* Style / Character */
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+body.locked { overflow: hidden; }
+h1, h2, h3, h4 { font-family: 'Fraunces', serif; margin: 0; color: var(--text); }
+p { margin: 0 0 1em 0; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.section { padding: 80px 0; scroll-margin-top: 76px; }
+.section-label {
+  display: block;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+.section h2 {
+  font-weight: 600;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.25;
+  margin-bottom: 28px;
+  max-width: 720px;
+}
+.body-copy p { color: var(--text-2); font-size: 15px; }
+.body-copy strong { color: var(--text); }
+
+/* ============================================================
+   PASSWORD OVERLAY
+   ============================================================ */
+#password-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 0.5s ease;
+}
+#password-overlay.fade-out { opacity: 0; pointer-events: none; }
+.password-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 48px 40px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.password-card .logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--green);
+  letter-spacing: 0.02em;
+}
+.password-card .subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 8px 0 28px 0;
+}
+#password-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+#password-input:focus { outline: none; border-color: var(--green); }
+#password-input.shake { animation: shake 0.4s; border-color: var(--orange); }
+#password-submit {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  background: var(--green);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#password-submit:hover { background: #234a38; }
+#password-error {
+  display: none;
+  color: var(--orange);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+#site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--green);
+  height: 60px;
+}
+.nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  height: 100%;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: white;
+}
+.nav-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-links a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+.nav-links a:hover { color: white; }
+#hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+}
+#hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: white;
+  margin: 4px 0;
+}
+@media (max-width: 760px) {
+  #hamburger { display: block; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--green);
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 0;
+  }
+  .nav-links.open { display: flex; }
+  .nav-links a {
+    padding: 12px 24px;
+    display: block;
+  }
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  padding: 90px 0 70px 0;
+  text-align: center;
+}
+.hero .eyebrow {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 20px;
+}
+.hero h1 {
+  font-weight: 700;
+  font-size: clamp(30px, 5.5vw, 48px);
+  line-height: 1.2;
+  max-width: 780px;
+  margin: 0 auto 24px auto;
+}
+.hero .subhead {
+  color: var(--text-2);
+  font-size: 17px;
+  max-width: 640px;
+  margin: 0 auto 36px auto;
+}
+.stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 48px;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.scroll-cue {
+  font-size: 22px;
+  color: var(--text-3);
+  animation: bob 2s infinite ease-in-out;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+/* ============================================================
+   PULL QUOTE / CALLOUTS
+   ============================================================ */
+blockquote.pullquote {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: clamp(20px, 3vw, 26px);
+  line-height: 1.5;
+  color: var(--text);
+  border-left: 4px solid var(--green);
+  padding: 4px 0 4px 28px;
+  margin: 36px 0;
+}
+.callout {
+  border-radius: 10px;
+  padding: 24px 28px;
+  margin: 28px 0;
+  font-size: 15px;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout-amber {
+  background: var(--amber-light);
+  border-left: 4px solid var(--amber);
+  color: #6b4d0a;
+}
+.callout-green {
+  background: var(--green-light);
+  border-left: 4px solid var(--green);
+  color: #1d4433;
+}
+.callout-decision {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 26px;
+  margin: 24px 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.callout-decision strong { color: var(--text); }
+.callout-decision p { margin-bottom: 14px; }
+.callout-decision p:last-child { margin-bottom: 0; }
+.inline-ref {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  font-weight: 600;
+}
+
+/* ============================================================
+   GAP MATRIX TABLE
+   ============================================================ */
+.table-wrap { overflow-x: auto; margin: 32px 0 12px 0; border: 1px solid var(--border); border-radius: 10px; }
+table.gap-matrix {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 720px;
+  background: var(--surface);
+  font-size: 13.5px;
+}
+table.gap-matrix th, table.gap-matrix td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.gap-matrix th {
+  background: var(--surface-2);
+  font-weight: 600;
+  color: var(--text-2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+table.gap-matrix td:first-child, table.gap-matrix th:first-child {
+  white-space: normal;
+  min-width: 180px;
+  font-weight: 500;
+}
+table.gap-matrix td:last-child { white-space: normal; min-width: 200px; color: var(--text-2); }
+table.gap-matrix tbody tr:nth-child(even) { background: var(--surface-2); }
+.dot { font-size: 15px; }
+.dot-full { color: var(--green); }
+.dot-partial { color: var(--amber); }
+.dot-none { color: var(--text-3); }
+.table-legend { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+
+/* ============================================================
+   SOURCE CARDS (Section 4)
+   ============================================================ */
+.source-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 32px 0;
+}
+@media (max-width: 700px) { .source-cards { grid-template-columns: 1fr; } }
+.source-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+.source-card .badge-dot {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.badge-green { background: var(--green); }
+.badge-purple { background: #6A4A9B; }
+.badge-amber { background: var(--amber); }
+.source-card h4 { font-size: 17px; font-weight: 600; margin: 4px 0 10px 0; }
+.source-card p.desc { color: var(--text-2); font-size: 14px; margin-bottom: 14px; }
+.source-card .insight {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 0;
+}
+.source-card.card-third { grid-column: 1 / -1; }
+@media (max-width: 700px) { .source-card.card-third { grid-column: auto; } }
+
+/* ============================================================
+   RULE CALLOUT (Section 5)
+   ============================================================ */
+.rule-callout {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: clamp(22px, 3.6vw, 32px);
+  color: var(--green);
+  text-align: center;
+  max-width: 700px;
+  margin: 44px auto;
+  padding: 32px 0;
+  border-top: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+  line-height: 1.4;
+}
+
+/* ============================================================
+   TWO-COLUMN VISUAL (Section 5)
+   ============================================================ */
+.two-col-visual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 32px 0;
+}
+@media (max-width: 700px) { .two-col-visual { grid-template-columns: 1fr; } }
+.visual-col {
+  border-radius: 12px;
+  padding: 24px;
+}
+.visual-col.tint-green { background: var(--green-light); }
+.visual-col.tint-purple { background: #EDEAFD; }
+.visual-col .col-label {
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-2);
+  margin-bottom: 14px;
+  display: block;
+}
+.visual-col ul { margin: 0; padding-left: 20px; }
+.visual-col li { margin-bottom: 8px; font-weight: 500; }
+
+/* ============================================================
+   TAG LIMIT RULE BOX + AUTHORITY LEGEND
+   ============================================================ */
+.tag-limit-box {
+  background: var(--green);
+  color: white;
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 32px 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.tag-limit-box strong { color: white; }
+.authority-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 24px 0 40px 0;
+}
+.authority-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-2);
+  flex: 1 1 260px;
+}
+.badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-setter-definite { background: var(--green-light); color: var(--green); }
+.badge-setter-intent { background: var(--amber-light); color: var(--amber); }
+.badge-setter-knows { background: #EDEAFD; color: #4A3B8B; }
+
+/* ============================================================
+   CATEGORY SECTIONS
+   ============================================================ */
+.category-section {
+  padding: 56px 0;
+  border-top: 1px solid var(--border);
+}
+.category-section.shake { animation: shake 0.4s; }
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.cat-number {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cat-color);
+}
+.cat-header h3 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-right: auto;
+}
+.cat-explain { color: var(--text-2); margin-bottom: 8px; }
+.tag-group { margin: 20px 0 8px 0; }
+.group-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.tag-counter {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--cat-color);
+  background: var(--cat-color-l);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.tag-pill {
+  position: relative;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cat-color-m);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.tag-pill:hover { transform: translateY(-1px); }
+.tag-pill.primary {
+  background: var(--cat-color);
+  border-color: var(--cat-color);
+  color: white;
+}
+.tag-pill.secondary {
+  background: var(--cat-color-l);
+  border-color: var(--cat-color-m);
+  color: var(--text);
+}
+.pill-badge {
+  display: inline-block;
+  margin-left: 7px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+  opacity: 0.85;
+}
+.preview-note {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--text-3);
+  margin-top: 14px;
+}
+.cat-divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ============================================================
+   TYPEFORM EMBED BLOCK
+   ============================================================ */
+.typeform-block {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.typeform-header {
+  background: var(--green);
+  color: white;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.typeform-block iframe { display: block; }
+.typeform-note {
+  font-size: 12.5px;
+  color: var(--text-3);
+  padding: 10px 18px;
+  background: var(--surface-2);
+}
+.typeform-note a { color: var(--green); }
+
+/* ============================================================
+   EXCLUSIONS
+   ============================================================ */
+.exclusion-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+}
+.exclusion-item h4 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+.exclusion-item p { color: var(--text-2); font-size: 14.5px; }
+
+/* ============================================================
+   AUTHORITY TIERS DIAGRAM (Section 8)
+   ============================================================ */
+.tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 32px 0;
+}
+.tier {
+  background: var(--surface);
+  border: 1.5px solid var(--green-mid);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tier .tier-name { font-weight: 600; }
+.tier .tier-status { font-size: 13px; color: var(--green); font-weight: 600; }
+.tier.pending { border-color: var(--amber); }
+.tier.pending .tier-status { color: var(--amber); }
+.tier-arrow { text-align: center; color: var(--text-3); font-size: 16px; }
+
+/* ============================================================
+   FINAL FORM / THANK YOU
+   ============================================================ */
+.thankyou { color: var(--text-2); font-style: italic; font-family: 'Fraunces', serif; font-size: 17px; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  background: var(--green);
+  color: rgba(255,255,255,0.85);
+  padding: 28px 0;
+  font-size: 13px;
+}
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.footer-logo { font-family: 'Fraunces', serif; font-weight: 700; color: white; }
+
+</style>
+</head>
+<body class="locked">
+
+<!-- ============================================================
+     PASSWORD OVERLAY
+     ============================================================ -->
+<div id="password-overlay">
+  <div class="password-card">
+    <div class="logo">KAYA</div>
+    <div class="subtitle">Working Group Access</div>
+    <form id="password-form" autocomplete="off">
+      <input type="password" id="password-input" placeholder="Enter password" autocomplete="off">
+      <button type="submit" id="password-submit">Submit</button>
+      <div id="password-error">Incorrect password</div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     SECTION 0 — STICKY NAV
+     ============================================================ -->
+<nav id="site-nav">
+  <div class="nav-inner">
+    <div class="nav-logo">KAYA</div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#problem">The Problem</a></li>
+      <li><a href="#current-state">Current State</a></li>
+      <li><a href="#research">The Research</a></li>
+      <li><a href="#framework">The Framework</a></li>
+      <li><a href="#tags">The Tags</a></li>
+      <li><a href="#exclusions">Exclusions</a></li>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#next">What's Next</a></li>
+    </ul>
+    <button id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     SECTION 1 — HERO
+     ============================================================ -->
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Working Group · Confidential</span>
+    <h1>You're here because we're changing how the world describes climbing.</h1>
+    <p class="subhead">KAYA is building the first global climb metadata database. Before we ship it, we want the people who set the climbs to tell us if we got it right. This page walks you through every decision we made — and asks you to push back on anything that's wrong.</p>
+    <div class="stat-pills">
+      <div class="stat-pill">5 platforms analyzed</div>
+      <div class="stat-pill">3 coaching frameworks studied</div>
+      <div class="stat-pill">6 tag categories proposed</div>
+    </div>
+    <div class="scroll-cue">&#8595;</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2 — THE PROBLEM WE'RE SOLVING
+     ============================================================ -->
+<section class="section" id="problem">
+  <div class="container body-copy">
+    <span class="section-label">01 · The Problem</span>
+    <h2>A grade tells you how hard. It tells you nothing else.</h2>
+
+    <p>When a climber opens KAYA today and searches for something to climb, they filter by grade. That's it. A V6 could be a single powerful deadpoint on slopers. It could be twenty moves of sustained crimping. It could be a flexibility puzzle on a slab. It could be a compression problem that shuts down every climber under 5'10".</p>
+
+    <p>They're all V6. The grade tells you nothing about whether the climb is in your style, trains what you're working on, or is worth projecting.</p>
+
+    <p>The same problem exists at every level — coaches can't prescribe specific climbs to athletes because there's no metadata. Gym managers can't tell whether their wall has good variety. Visiting climbers can't find what they're looking for. Setters can't see patterns in what they build.</p>
+
+    <p>We want to fix that. The goal is a worldwide database of climbs tagged by what they actually are — not just how hard they are.</p>
+
+    <blockquote class="pullquote">"Instead of searching for a V8, you'd search for a V8 on a steep overhang with heel hooks and a single powerful crux."</blockquote>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3 — CURRENT STATE / GAP MATRIX
+     ============================================================ -->
+<section class="section" id="current-state">
+  <div class="container body-copy">
+    <span class="section-label">02 · Current State</span>
+    <h2>Five platforms. Five different systems. None of them agree.</h2>
+
+    <p>We started by auditing every major climbing platform that already has tagging — TopLogger, Pebble, Griptonite, Vertical Life, and KAYA's own current system. The findings were bleak. Every platform uses different vocabulary. Categories overlap or contradict each other. Some platforms tag hold types but not movement. Others tag style but not energy demands. None of them are consistent enough to be useful at scale.</p>
+
+    <p>Here's exactly what we found:</p>
+
+    <div class="table-wrap">
+      <table class="gap-matrix">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>TopLogger</th>
+            <th>Pebble</th>
+            <th>Griptonite</th>
+            <th>Vertical Life</th>
+            <th>KAYA Current</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hold shape / type</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td>Keep — strongest consensus</td>
+          </tr>
+          <tr>
+            <td>Grip position (crimp style)</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><a href="#exclusions" class="inline-ref">Layer 2</a> — climber reports this</td>
+          </tr>
+          <tr>
+            <td>Wall geometry / angle</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td>Added — angle only</td>
+          </tr>
+          <tr>
+            <td>Named movement techniques</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td>Standardized into two categories</td>
+          </tr>
+          <tr>
+            <td>Footwork</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td>Added — own category</td>
+          </tr>
+          <tr>
+            <td>Energy system / effort profile</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td>Added — Lattice framework language</td>
+          </tr>
+          <tr>
+            <td>Movement principles (coaching)</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><a href="#framework" class="inline-ref">System-derived</a> — never a setter tag</td>
+          </tr>
+          <tr>
+            <td>Climbing style / character</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td><span class="dot dot-full">&#9679;</span> Full</td>
+            <td>Kept, cleaned up</td>
+          </tr>
+          <tr>
+            <td>Body / morpho factor</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-partial">&#9681;</span> Partial</td>
+            <td>Removed from v1</td>
+          </tr>
+          <tr>
+            <td>Rhythm / timing</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td><span class="dot dot-none">&#9675;</span> Absent</td>
+            <td>Climber variable — not a setter tag</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-legend"><span class="dot dot-full">&#9679;</span> Full coverage &nbsp;·&nbsp; <span class="dot dot-partial">&#9681;</span> Partial &nbsp;·&nbsp; <span class="dot dot-none">&#9675;</span> Absent</p>
+
+    <div class="callout callout-amber">
+      <p>The core problem isn't that platforms are missing tags. It's that they're mixing two fundamentally different types of data — things the setter knows, and things only the climber knows. Until you separate those two, no tagging system will be consistent.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4 — HOW WE BUILT THIS / RESEARCH SOURCES
+     ============================================================ -->
+<section class="section" id="research">
+  <div class="container body-copy">
+    <span class="section-label">03 · The Research</span>
+    <h2>We went to the coaches.</h2>
+
+    <p>Before proposing a new system, we studied how professional climbing coaches actually describe movement — not how apps tag climbs. We looked at three major coaching platforms and peer-reviewed sports science research.</p>
+
+    <div class="source-cards">
+      <div class="source-card">
+        <span class="badge-dot badge-green"></span>
+        <h4>Lattice Training (Tom Randall &amp; Ollie Torr)</h4>
+        <p class="desc">UK-based, the leading evidence-based coaching platform. Their Crimpd app is used by thousands of climbers globally. Their research produced 15 quantified movement economy indicators and a 4-part energy system framework.</p>
+        <p class="insight">"Named techniques like layback and heel hook are just expressions of a single underlying principle: direction of pull. This means tagging technique names is useful for discoverability, but the real coaching value is in the principle underneath — which can be derived automatically from the technique tag."</p>
+      </div>
+      <div class="source-card">
+        <span class="badge-dot badge-purple"></span>
+        <h4>Power Company Climbing (Kris Hampton)</h4>
+        <p class="desc">US-based. The most developed movement framework for coaches. Their Atomic Elements model breaks every climbing move into five components: Tension, Position, Rhythm, Commitment, and Effort.</p>
+        <p class="insight">"The same technique — a heel hook — can fail for five completely different reasons depending on which Atomic Element is missing. This is why technique names alone are insufficient for coaching. But for a setter, naming the technique is exactly the right level of specificity."</p>
+      </div>
+      <div class="source-card card-third">
+        <span class="badge-dot badge-amber"></span>
+        <h4>Peer-reviewed research (Frontiers in Sports Science, ScienceDirect)</h4>
+        <p class="desc">Quantitative performance determinant studies. Confirmed measurable factors including postural balance control, hip flexibility, grip endurance, and finger strength as primary climbing performance variables.</p>
+        <p class="insight">"Academic research confirms that postural balance and hip flexibility are body-type-dependent performance determinants — validating the idea that some climbs genuinely favor certain body types. This is real, measurable, and worth capturing."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5 — THE FRAMEWORK (governing rule)
+     ============================================================ -->
+<section class="section" id="framework">
+  <div class="container body-copy">
+    <span class="section-label">04 · The Framework</span>
+    <h2>The most important decision we made — and why it matters.</h2>
+
+    <p>Early in this project we designed a tagging system that included coaching concepts like "direction of pull," "hip-led movement," and "body tension." It looked comprehensive. It was unusable.</p>
+
+    <p>Here's why: a routesetter finishing a reset at 9pm after six hours of physical work is not going to evaluate whether their new problem trains "triangular stability base." They'll know what holds they used, what movement they designed, and whether it's a power or endurance problem. That's it. And that's enough.</p>
+
+    <p>We made a governing rule and applied it to every tag in the system:</p>
+
+    <div class="rule-callout">A tag describes what the climb demands.<br>Not what the climber chooses.</div>
+
+    <p>Everything else follows from this. Grip position (full crimp vs. open hand) is a climber's anatomical and training decision — not the setter's design. Rhythm and timing are execution choices. Body tension level is a dial the climber controls. None of these belong in setter tags.</p>
+
+    <p>But here's what we didn't do: we didn't throw away coaching-level data. We made it automatic.</p>
+
+    <div class="two-col-visual">
+      <div class="visual-col tint-green">
+        <span class="col-label">What the setter tags</span>
+        <ul>
+          <li>Steep overhang</li>
+          <li>Heel hook</li>
+          <li>Compression</li>
+          <li>Single crux</li>
+          <li>Max power</li>
+        </ul>
+      </div>
+      <div class="visual-col tint-purple">
+        <span class="col-label">What the system derives automatically</span>
+        <ul>
+          <li>Body tension + direction of pull</li>
+          <li>Lower body recruitment</li>
+          <li>Training signal: max strength / power</li>
+          <li>Recommended for: limit bouldering sessions</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>The setter never writes "direction of pull." They tag "steep overhang + compression + lockoff" and the system surfaces the coaching principle automatically. This is how coaching-level data reaches coaches without requiring coaching expertise from setters.</p>
+
+    <div class="callout callout-green">
+      <p>This also explains the indoor / outdoor split. A routesetter has high confidence in their intended movement — they designed it. A guidebook author infers it from having climbed the route. A community member is interpreting it after the fact. The system captures who applied each tag, and weights authority accordingly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6 — THE PROPOSED TAG SYSTEM
+     ============================================================ -->
+<section class="section" id="tags">
+  <div class="container body-copy">
+    <span class="section-label">05 · The Tags</span>
+    <h2>Six categories. Here's what we're proposing — and why.</h2>
+
+    <p>Each category below represents a distinct dimension of what a climb is. They were chosen because a setter or guidebook author can apply them consistently without coaching expertise, based only on what they know about the climb's physical design and intended movement. Read through each one, interact with the tags, and tell us what we got wrong.</p>
+
+    <div class="tag-limit-box">
+      <strong>Tag limit rule:</strong> Each category allows a maximum of 1 primary characteristic and 2 secondary characteristics. The first tag selected is the primary (solid fill). The next two are secondary (light fill). A fourth selection is blocked. This prevents tag inflation — if everything applies, nothing is communicated.
+      <br><br>
+      For the two categories with sub-groups (Movement Design, Energy System), this 1 primary + 2 secondary limit applies separately to each sub-group.
+    </div>
+
+    <div class="authority-legend">
+      <div class="authority-item"><span class="badge badge-setter-definite">setter-definite</span> The setter has complete, unambiguous knowledge — this is exactly what they built.</div>
+      <div class="authority-item"><span class="badge badge-setter-intent">setter-intent</span> Reflects what the setter designed for, with minor interpretation of intended technique.</div>
+      <div class="authority-item"><span class="badge badge-setter-knows">setter-knows</span> The setter has full knowledge from designing the effort or character, though applying it is more subjective.</div>
+    </div>
+
+    <!-- ========================================================
+         CATEGORY 01 — WALL GEOMETRY
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c1); --cat-color-l: var(--c1l); --cat-color-m: var(--c1m);">
+      <div class="cat-header">
+        <span class="cat-number">01</span>
+        <h3>Wall Geometry</h3>
+        <span class="badge badge-setter-definite">setter-definite</span>
+      </div>
+      <p class="cat-explain">The angle of the wall the climb is set on. This is the first filter — it sets the context for everything else. We kept this category to angle only. Features (arete, dihedral, chimney) and orientation (traverse, topout) were considered and removed in v1 to keep the system simple. A setter who wants to flag an arete problem can note it in their setter notes for now — we may add a feature sub-category in a future version based on your feedback.</p>
+
+      <div class="tag-demo" id="demo-c1"></div>
+
+      <div class="callout-decision">
+        <p><strong>Why not include arete, dihedral, chimney?</strong> These are legitimate features but they significantly expand the tag set and introduce interpretation questions (where does a steep arete become a compression wall?). We removed them from v1 to establish a clean baseline. If the working group strongly disagrees, we can reinstate them.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 01 Wall Geometry — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Wall Geometry"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+    <hr class="cat-divider">
+
+    <!-- ========================================================
+         CATEGORY 02 — HOLD TYPE
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c2); --cat-color-l: var(--c2l); --cat-color-m: var(--c2m);">
+      <div class="cat-header">
+        <span class="cat-number">02</span>
+        <h3>Hold Type</h3>
+        <span class="badge badge-setter-definite">setter-definite</span>
+      </div>
+      <p class="cat-explain">What the setter placed, or what exists on the rock. This is the most globally agreed-upon category — all five platforms we analyzed include some version of it. We simplified it to seven core hold shapes that have the highest cross-platform consensus.</p>
+
+      <div class="tag-demo" id="demo-c2"></div>
+
+      <div class="callout-decision">
+        <p><strong>Why isn't Undercling / Sidepull / Gaston here?</strong> These are hold orientations, not hold shapes. An undercling is a jug or crimp held from below — the shape of the hold didn't change, the direction of pull did. Orientation is captured by Movement Design. Putting it in Hold Type would create duplicates.</p>
+        <p><strong>Why no pocket depth (mono, 2-finger, 3-finger)?</strong> Pocket depth is highly specific and rarely a primary characteristic of a climb. It also creates edge cases that are difficult to apply consistently. We removed it from v1 — if your gym sets a lot of pocket-heavy problems you want to distinguish, flag it in your feedback.</p>
+        <p><strong>Why no crack types?</strong> Crack climbing (finger crack, hand crack, fist crack, offwidth) is almost exclusively outdoor. We didn't want to build indoor-irrelevant tags into the core system. Outdoor-specific tags may be added in a separate outdoor extension.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 02 Hold Type — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Hold Type"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+    <hr class="cat-divider">
+
+    <!-- ========================================================
+         CATEGORY 03 — FOOTWORK
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c3); --cat-color-l: var(--c3l); --cat-color-m: var(--c3m);">
+      <div class="cat-header">
+        <span class="cat-number">03</span>
+        <h3>Footwork</h3>
+        <span class="badge badge-setter-intent">setter-intent</span>
+      </div>
+      <p class="cat-explain">How feet are specifically used on the climb. This category exists as its own section because foot precision is the second most important of Lattice Training's 15 movement economy indicators — and it's entirely absent from three of the five platforms we audited.</p>
+      <p class="cat-explain">Tag a foot technique only when the setter designed for it. The hold configuration should make the technique clearly intended. A heel hook hold placed at hip height with a specific orientation = tag it. A random foothold that a climber could optionally heel hook as alternative beta = don't tag it.</p>
+
+      <div class="tag-demo" id="demo-c3"></div>
+
+      <div class="callout-decision">
+        <p><strong>Authority label is "setter-intent" not "setter-definite."</strong> This reflects that footwork tagging requires some interpretation. The setter knows what they designed — but they can't always predict every foot sequence a climber will use. Tag the dominant intended footwork.</p>
+        <p><strong>Drop knee and backstep are not in this category.</strong> They were moved to Movement Design because they require full hip rotation — a body position decision, not just a foot placement. This distinction matters for how the system derives coaching principles.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 03 Footwork — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Footwork"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+    <hr class="cat-divider">
+
+    <!-- ========================================================
+         CATEGORY 04 — MOVEMENT DESIGN
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c4); --cat-color-l: var(--c4l); --cat-color-m: var(--c4m);">
+      <div class="cat-header">
+        <span class="cat-number">04</span>
+        <h3>Movement Design</h3>
+        <span class="badge badge-setter-intent">setter-intent</span>
+      </div>
+      <p class="cat-explain">The specific body movement patterns required to complete the climb as intended. This is what the setter designed the climb to do — not what any individual climber might figure out as an alternative.</p>
+
+      <div class="tag-demo" id="demo-c4"></div>
+
+      <div class="callout-decision">
+        <p><strong>What's the difference between "Dynamic move" and "Dyno (full)"?</strong> A dynamic move is any move where the setter designed dynamic execution — the hold spacing or position makes a static reach impractical. A dyno (full) specifically means both hands leave the wall simultaneously. The distinction matters for training prescription and risk assessment.</p>
+        <p><strong>What is "Static move"?</strong> A specific position the setter designed that rewards deliberate, controlled execution — a balance-critical high step, a precise lock-off to a small hold. Not every non-dynamic move needs this tag. Use it when the controlled execution is the point.</p>
+        <p><strong>Why is "Deadpoint" not here?</strong> Deadpoint is a climber's execution choice — the controlled arrest of upward momentum at the apex of a move. A setter designs a dynamic move. Whether the climber deadpoints it or fully jumps is their decision. It belongs in Layer 2.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 04 Movement Design — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Movement Design"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+    <hr class="cat-divider">
+
+    <!-- ========================================================
+         CATEGORY 05 — ENERGY SYSTEM
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c5); --cat-color-l: var(--c5l); --cat-color-m: var(--c5m);">
+      <div class="cat-header">
+        <span class="cat-number">05</span>
+        <h3>Energy System</h3>
+        <span class="badge badge-setter-knows">setter-knows</span>
+      </div>
+      <p class="cat-explain">What physiological demand does the climb primarily tax? The setter knows this because they designed the effort profile. We aligned this category's language directly with Lattice Training's Crimpd framework — the most widely used training app in serious climbing. This means a climber who uses Crimpd for their training plan can search for climbs that train the exact energy system in their program.</p>
+
+      <div class="tag-demo" id="demo-c5"></div>
+
+      <div class="callout-decision">
+        <p><strong>Definitions matter here.</strong> Max power = 1–3 hard moves, full rest between attempts. Power endurance = 8–15 hard moves, limited rest. Aerobic endurance = sustained effort at sub-maximal intensity for an extended sequence.</p>
+        <p><strong>Why two sub-groups?</strong> Physiological demand and crux structure are related but distinct. A climb can be Max power (the crux is one move) with a Recovery dependent structure (you need to shake out on jugs before and after to have any chance). Both tags together tell a more complete story.</p>
+        <p><strong>This category felt complex in testing.</strong> We're keeping it in v1 but flagging it as the most likely to need simplification. Your feedback here is especially important.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 05 Energy System — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Energy System"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+    <hr class="cat-divider">
+
+    <!-- ========================================================
+         CATEGORY 06 — CLIMBING STYLE / CHARACTER
+         ======================================================== -->
+    <div class="category-section" style="--cat-color: var(--c6); --cat-color-l: var(--c6l); --cat-color-m: var(--c6m);">
+      <div class="cat-header">
+        <span class="cat-number">06</span>
+        <h3>Climbing Style / Character</h3>
+        <span class="badge badge-setter-knows">setter-knows</span>
+      </div>
+      <p class="cat-explain">The overall feel and demand profile of the climb. This is the most subjective category — it describes what kind of climber the climb is built for. It's intentionally subjective because a second experienced setter will usually agree on the dominant character of a climb. Limit to 2–3 tags. If everything applies, nothing is communicated.</p>
+
+      <div class="tag-demo" id="demo-c6"></div>
+
+      <div class="callout-decision">
+        <p><strong>Why was "Dynamic" removed?</strong> Dynamic as a style tag was redundant with Movement Design. If a specific move requires dynamic execution, tag it there. Style tags describe the overall character of the climb, not individual designed moves.</p>
+        <p><strong>Why was "Scary" removed?</strong> Fear is not a physical characteristic of the climb — it's a psychological response that varies entirely by climber experience level. A 5.12 climber may find a 5.9 highball terrifying; a 5.14 climber won't. It has no place in an objective tagging system.</p>
+        <p><strong>What's the difference between "Crimpy" (Style) and "Crimp" (Hold Type)?</strong> Hold Type tags what is on the wall. Style tags what the climb rewards. A wall can have crimp holds but reward open-handed technique and not feel "crimpy" in character. Both tags can be true simultaneously.</p>
+      </div>
+
+      <div class="typeform-block">
+        <!-- TYPEFORM: Category 06 Climbing Style / Character — replace src with your Typeform embed URL -->
+        <div class="typeform-header">Your feedback on this category</div>
+        <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Climbing Style / Character"></iframe>
+        <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 7 — EXCLUSIONS
+     ============================================================ -->
+<section class="section" id="exclusions">
+  <div class="container body-copy">
+    <span class="section-label">06 · Exclusions</span>
+    <h2>Two things we considered and removed. Here's why.</h2>
+
+    <div class="exclusion-item">
+      <h4>Grip Position</h4>
+      <p>Full crimp, half crimp, open hand, 3-finger drag. These are how a climber chooses to hold a hold. The setter places a crimp-shaped hold. Whether you pull it in full crimp or open hand depends on your finger strength, injury history, and training philosophy. We cannot and should not make that decision on behalf of every climber who will ever do the climb.</p>
+      <p>Grip position is a Layer 2 tag — collected post-send from the climber. When enough climbers report the same grip position on a climb (say, 80%+ report half crimp), the system will surface "community: most climbers use half crimp here" as a derived insight. The data gets collected, just not from the setter.</p>
+    </div>
+
+    <div class="exclusion-item">
+      <h4>Body Factor (Morpho)</h4>
+      <p>Height advantage, height disadvantage, left/right dominant beta. We built this category, debated it, and removed it from v1. The core problem: a setter who tags "Height advantage" on a move they designed at their own wingspan is introducing bias based on a single data point (their own body). Without a defined reference standard, the tag means nothing.</p>
+      <p>We may reintroduce this with a structured reference frame — for example, requiring the setter to log their height alongside any morpho flag so the reference point is recorded. For now it's out. If you disagree strongly, tell us.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 8 — INDOOR VS OUTDOOR / AUTHORITY
+     ============================================================ -->
+<section class="section" id="context">
+  <div class="container body-copy">
+    <span class="section-label">07 · Context</span>
+    <h2>Not all tags carry the same authority.</h2>
+
+    <p>The same tagging system works for both indoor gym climbs and outdoor routes — but the person applying the tags is different, and that matters.</p>
+
+    <p><strong>Indoor:</strong> Tags are applied by the routesetting team. The setter designed the climb. Their tags are authoritative.</p>
+    <p><strong>Outdoor — Author / Moderator:</strong> Tags applied by a guidebook author or designated moderator who knows the route well. Treated as authoritative.</p>
+    <p><strong>Outdoor — Community:</strong> Tags applied by any climber who has done the route. These appear with an amber "community suggested" indicator and require moderator review before being treated as confirmed.</p>
+    <p>This system means the database gets populated at scale (community contribution) while maintaining quality (author review layer). A tag is never silently wrong — it's always traceable to who applied it and with what authority.</p>
+
+    <div class="tiers">
+      <div class="tier">
+        <span class="tier-name">Routesetter (indoor)</span>
+        <span class="tier-status">Confirmed · Authoritative</span>
+      </div>
+      <div class="tier-arrow">&#8595;</div>
+      <div class="tier">
+        <span class="tier-name">Guidebook author / moderator (outdoor)</span>
+        <span class="tier-status">Confirmed · Authoritative</span>
+      </div>
+      <div class="tier-arrow">&#8595;</div>
+      <div class="tier pending">
+        <span class="tier-name">Community member (outdoor)</span>
+        <span class="tier-status">Pending review · Requires moderator confirmation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 9 — WHAT HAPPENS NEXT
+     ============================================================ -->
+<section class="section" id="next">
+  <div class="container body-copy">
+    <span class="section-label">08 · What's Next</span>
+    <h2>This is Round 1. Here's how it works.</h2>
+
+    <p>What you've just reviewed is the result of several months of research and design work. Now we need your expertise to stress-test it before it gets built.</p>
+
+    <p>We're running this as a structured two-round process:</p>
+
+    <p><strong>Round 1 (this page):</strong> Each of you reviews the system independently and gives tag-by-tag feedback through the forms in each section. No group discussion yet — we want your uninfluenced individual reaction.</p>
+
+    <p><strong>Round 2:</strong> We'll compile the aggregate results and share them back with the group — you'll see what your peers agreed with, what they pushed back on, and what alternatives were suggested. You'll have a chance to revise your positions knowing what the group thinks.</p>
+
+    <p><strong>Resolution:</strong> Anything that gets above 80% agreement gets confirmed. Contested items we'll discuss together in a call. The final taxonomy gets built into the product.</p>
+
+    <p><strong>Timeline:</strong> We'll keep this page open for two weeks from when you receive it. Round 2 results will be shared within a week of closing.</p>
+
+    <p class="thankyou">The setters in this group represent some of the most experienced eyes in the industry. KAYA's value to climbers is only as good as the metadata behind the climbs — and the metadata is only as good as the people tagging it. Thank you for being part of building this.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 10 — FINAL FEEDBACK FORM
+     ============================================================ -->
+<section class="section" id="final-feedback">
+  <div class="container body-copy">
+    <h2>One last thing — the big picture</h2>
+    <p>Before you go, tell us how you feel about the system as a whole.</p>
+
+    <div class="typeform-block">
+      <!-- TYPEFORM: Overall feedback form — replace src with your Typeform embed URL -->
+      <div class="typeform-header">Your feedback on this category</div>
+      <iframe src="about:blank" style="width:100%;height:500px;border:none;" title="Feedback form — Overall"></iframe>
+      <div class="typeform-note">Having trouble with the form? Email <a href="mailto:placeholder@kaya.com">placeholder@kaya.com</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">KAYA</div>
+    <div>Working Group · Confidential · Do not share this link</div>
+    <div>Built by KAYA Climbing · <span id="year"></span></div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   TAG DATA — edit this object to change categories/tags
+   ============================================================ */
+const TAG_DATA = {
+  c1: {
+    color: 'c1',
+    tags: ['Slab', 'Vertical', 'Overhang', 'Steep overhang', 'Roof']
+  },
+  c2: {
+    color: 'c2',
+    tags: ['Jug', 'Crimp', 'Sloper', 'Pinch', 'Pocket', 'Edge', 'Volume / macro']
+  },
+  c3: {
+    color: 'c3',
+    tags: ['Heel hook', 'Toe hook', 'Kneebar', 'Bicycle', 'Bat hang', 'Smear', 'Precision / small feet', 'Big feet', 'No feet']
+  },
+  c4: {
+    color: 'c4',
+    groups: [
+      { label: 'Body position techniques', tags: ['Compression', 'Layback', 'Mantel', 'Stemming', 'Drop knee', 'Backstep', 'Lockoff', 'Rock over', 'Flag', 'High step', 'Traverse'] },
+      { label: 'Static / dynamic intent', tags: ['Static move', 'Dynamic move', 'Dyno (full)', 'Coordination', 'Campus'] }
+    ]
+  },
+  c5: {
+    color: 'c5',
+    groups: [
+      { label: 'Physiological demand', tags: ['Max power', 'Power endurance', 'Aerobic endurance'] },
+      { label: 'Crux structure', tags: ['Single crux', 'Multi-crux', 'Sustained', 'Recovery dependent'] }
+    ]
+  },
+  c6: {
+    color: 'c6',
+    tags: ['Power', 'Technical', 'Crimpy', 'Pumpy', 'Tension', 'Cruxy', 'Sustained', 'Static', 'Flexibility', 'Balance-dependent', 'Comp style', 'Contact strength']
+  }
+};
+
+/* Selection state, keyed "catKey-groupIndex" -> array of tag names in selection order */
+const tagState = {};
+
+function buildTagDemo(catKey) {
+  const cat = TAG_DATA[catKey];
+  const container = document.getElementById('demo-' + catKey);
+  if (!container) return;
+
+  const groups = cat.groups || [{ label: null, tags: cat.tags }];
+
+  groups.forEach((group, gi) => {
+    tagState[catKey + '-' + gi] = [];
+
+    const groupWrap = document.createElement('div');
+    groupWrap.className = 'tag-group';
+
+    const labelRow = document.createElement('div');
+    labelRow.className = 'group-label';
+    const labelText = document.createElement('span');
+    labelText.textContent = group.label ? group.label : 'Select up to 3 (1 primary, 2 secondary)';
+    const counter = document.createElement('span');
+    counter.className = 'tag-counter';
+    counter.dataset.counter = gi;
+    counter.textContent = '0 / 3';
+    labelRow.appendChild(labelText);
+    labelRow.appendChild(counter);
+    groupWrap.appendChild(labelRow);
+
+    const row = document.createElement('div');
+    row.className = 'tag-row';
+
+    group.tags.forEach(function (tagName) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'tag-pill';
+      pill.dataset.tag = tagName;
+      pill.textContent = tagName;
+      pill.addEventListener('click', function () {
+        handleTagClick(catKey, gi, tagName, container);
+      });
+      row.appendChild(pill);
+    });
+
+    groupWrap.appendChild(row);
+    container.appendChild(groupWrap);
+  });
+
+  const note = document.createElement('p');
+  note.className = 'preview-note';
+  note.textContent = 'This is a live preview of the tagging experience. Your votes are submitted through the form below.';
+  container.appendChild(note);
+}
+
+function handleTagClick(catKey, groupIndex, tagName, container) {
+  const key = catKey + '-' + groupIndex;
+  const arr = tagState[key];
+  const idx = arr.indexOf(tagName);
+
+  if (idx !== -1) {
+    arr.splice(idx, 1);
+  } else {
+    if (arr.length >= 3) {
+      const section = container.closest('.category-section');
+      section.classList.add('shake');
+      setTimeout(function () { section.classList.remove('shake'); }, 400);
+      return;
+    }
+    arr.push(tagName);
+  }
+
+  renderGroupState(catKey, groupIndex, container);
+}
+
+function renderGroupState(catKey, groupIndex, container) {
+  const key = catKey + '-' + groupIndex;
+  const arr = tagState[key];
+  const groupWrap = container.querySelectorAll('.tag-group')[groupIndex];
+  const pills = groupWrap.querySelectorAll('.tag-pill');
+
+  pills.forEach(function (pill) {
+    const tagName = pill.dataset.tag;
+    const pos = arr.indexOf(tagName);
+    pill.classList.remove('primary', 'secondary');
+    const existingBadge = pill.querySelector('.pill-badge');
+    if (existingBadge) existingBadge.remove();
+
+    if (pos === 0) {
+      pill.classList.add('primary');
+      const b = document.createElement('span');
+      b.className = 'pill-badge';
+      b.textContent = 'PRIMARY';
+      pill.appendChild(b);
+    } else if (pos === 1 || pos === 2) {
+      pill.classList.add('secondary');
+      const b = document.createElement('span');
+      b.className = 'pill-badge';
+      b.textContent = '2nd';
+      pill.appendChild(b);
+    }
+  });
+
+  const counter = groupWrap.querySelector('.tag-counter');
+  counter.textContent = arr.length + ' / 3';
+}
+
+Object.keys(TAG_DATA).forEach(buildTagDemo);
+
+/* ============================================================
+   PASSWORD GATE
+   ============================================================ */
+const PASSWORD = 'KAYA_SETTERS_2025';
+const overlay = document.getElementById('password-overlay');
+const passwordForm = document.getElementById('password-form');
+const passwordInput = document.getElementById('password-input');
+const passwordError = document.getElementById('password-error');
+
+if (localStorage.getItem('kaya_authenticated') === 'true') {
+  overlay.style.display = 'none';
+  document.body.classList.remove('locked');
+}
+
+passwordForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (passwordInput.value === PASSWORD) {
+    localStorage.setItem('kaya_authenticated', 'true');
+    overlay.classList.add('fade-out');
+    document.body.classList.remove('locked');
+    setTimeout(function () { overlay.style.display = 'none'; }, 500);
+  } else {
+    passwordError.style.display = 'block';
+    passwordInput.classList.add('shake');
+    setTimeout(function () { passwordInput.classList.remove('shake'); }, 400);
+  }
+});
+
+/* ============================================================
+   MOBILE NAV
+   ============================================================ */
+const hamburger = document.getElementById('hamburger');
+const navLinksEl = document.getElementById('nav-links');
+hamburger.addEventListener('click', function () {
+  navLinksEl.classList.toggle('open');
+});
+document.querySelectorAll('#nav-links a').forEach(function (a) {
+  a.addEventListener('click', function () { navLinksEl.classList.remove('open'); });
+});
+
+/* ============================================================
+   FOOTER YEAR
+   ============================================================ */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
